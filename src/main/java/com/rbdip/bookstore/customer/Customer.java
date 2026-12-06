@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 @Table(name = "customers")
 public class Customer {
 
+    private static final int NAME_LENGTH = 255;
     private static final int ADDRESS_LENGTH = 500;
     private static final int PHONE_LENGTH = 50;
 
@@ -18,8 +19,11 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "full_name", nullable = false)
-    private String fullName;
+    @Column(name = "first_name", nullable = false, length = NAME_LENGTH)
+    private String firstName;
+
+    @Column(name = "last_name", length = NAME_LENGTH)
+    private String lastName;
 
     @Column(length = ADDRESS_LENGTH)
     private String address;
@@ -31,7 +35,7 @@ public class Customer {
     }
 
     public Customer(String fullName, String address, String phone) {
-        this.fullName = fullName;
+        setFullName(fullName);
         this.address = address;
         this.phone = phone;
     }
@@ -41,7 +45,15 @@ public class Customer {
     }
 
     public String getFullName() {
-        return fullName;
+        return concatName(firstName, lastName);
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
     }
 
     public String getAddress() {
@@ -50,5 +62,19 @@ public class Customer {
 
     public String getPhone() {
         return phone;
+    }
+
+    private void setFullName(String fullName) {
+        String normalizedName = fullName.trim();
+        int separator = normalizedName.indexOf(' ');
+        firstName = separator < 0 ? normalizedName : normalizedName.substring(0, separator);
+        lastName = separator < 0 ? null : normalizedName.substring(separator + 1).trim();
+        if (lastName != null && lastName.isEmpty()) {
+            lastName = null;
+        }
+    }
+
+    private String concatName(String first, String last) {
+        return last == null || last.isBlank() ? first : first + " " + last;
     }
 }

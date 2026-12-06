@@ -1,7 +1,7 @@
 package com.rbdip.bookstore.order;
 
 import com.rbdip.bookstore.customer.Customer;
-import com.rbdip.bookstore.customer.CustomerRepository;
+import com.rbdip.bookstore.customer.CustomerService;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,22 +11,20 @@ public class OrderPersister {
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
-    private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
 
     public OrderPersister(OrderRepository orderRepository,
                           OrderItemRepository orderItemRepository,
-                          CustomerRepository customerRepository) {
+                          CustomerService customerService) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
-        this.customerRepository = customerRepository;
+        this.customerService = customerService;
     }
 
     @Transactional
     public Order persist(CreateOrderRequest request, List<ProductCatalogService.ResolvedItem> items) {
-        Customer customer = customerRepository.findByFullNameAndAddressAndPhone(
-                request.customerFullName(), request.customerAddress(), request.customerPhone())
-                .orElseGet(() -> customerRepository.save(new Customer(
-                        request.customerFullName(), request.customerAddress(), request.customerPhone())));
+        Customer customer = customerService.getOrCreate(
+                request.customerFullName(), request.customerAddress(), request.customerPhone());
         Order order = orderRepository.save(new Order(customer, "new"));
 
         for (ProductCatalogService.ResolvedItem item : items) {
