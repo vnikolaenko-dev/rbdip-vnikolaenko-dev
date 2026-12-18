@@ -156,6 +156,20 @@ class PricingCalculatorTest {
         assertThatNullPointerException().isThrownBy(() ->
                 calculator.calculateOrderTotal(List.of(new PricingCalculator.LineItem(null, 1)), "regular", null));
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "SAVE10, 1088.29",
+        "SAVE20PERCENT, 896.40"
+    })
+    void appliesLargeOrderDiscountBasedOnTotalAfterAllOtherDiscounts(String coupon, String expected) {
+        BigDecimal total = calculator.calculateOrderTotal(List.of(
+                new PricingCalculator.LineItem(new BigDecimal("100"), 11),
+                new PricingCalculator.LineItem(new BigDecimal("200"), 1)), "vip", coupon);
+
+        assertThat(total).isEqualTo(new BigDecimal(expected));
+    }
+
     private BigDecimal calculateTotal(String price, int quantity, String customerType, String coupon) {
         return calculator.calculateOrderTotal(
                 List.of(new PricingCalculator.LineItem(new BigDecimal(price), quantity)), customerType, coupon);
